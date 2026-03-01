@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時光圖書館的奇幻旅程</title>
+    <style>
+        :root {
+            --primary-color: #6ebfb5;
+            --secondary-color: #f9f4e8;
+            --accent-color: #ff9a8b;
+            --text-color: #4a4a4a;
+            --blue-hole: #3498db;
+            --correct-color: #27ae60;
+            --wrong-color: #e74c3c;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 2px solid #e0e0e0;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            border-bottom: 3px dashed var(--accent-color);
+            padding-bottom: 10px;
+        }
+
+        .author-note {
+            font-style: italic;
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        .story-content {
+            line-height: 2.2;
+            font-size: 1.15rem;
+            text-align: justify;
+            margin-bottom: 40px;
+        }
+
+        /* 基礎空格樣式 */
+        .blank {
+            display: inline-block;
+            min-width: 90px;
+            border-bottom: 2px solid var(--blue-hole);
+            color: var(--blue-hole);
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            padding: 0 8px;
+            margin: 0 4px;
+            transition: all 0.3s;
+            text-decoration: none; /* 預設無裝飾 */
+        }
+
+        /* 答對樣式 */
+        .blank.correct { 
+            color: var(--correct-color); 
+            border-bottom: 2px solid transparent; 
+            text-decoration: none !important;
+        }
+
+        /* 答錯樣式：紅色、刪除線、紅色底線 */
+        .blank.wrong { 
+            color: var(--wrong-color) !important; 
+            border-bottom: 2px solid var(--wrong-color) !important; 
+            text-decoration: line-through !important;
+            text-decoration-color: var(--wrong-color);
+            text-decoration-thickness: 2px;
+        }
+
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            background: #f0f7f6;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .word-item {
+            background: white;
+            border: 2px solid var(--primary-color);
+            padding: 8px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .word-item:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .word-item.selected {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+
+        .word-item.used {
+            opacity: 0.5;
+            cursor: default;
+            pointer-events: none;
+            background: #eee;
+            border-color: #ccc;
+        }
+
+        .detail-panel {
+            background: #fff9db;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #fcc419;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .detail-title {
+            font-weight: bold;
+            color: #e67e22;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .controls {
+            text-align: center;
+        }
+
+        button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(110, 191, 181, 0.4);
+        }
+
+        button:hover {
+            background: #5aa89e;
+            transform: scale(1.05);
+        }
+
+        .illustration {
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(to right, #e0f2f1, #ffffff);
+            margin-bottom: 20px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .character {
+            font-size: 50px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .feedback-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.2);
+            z-index: 100;
+            text-align: center;
+            display: none;
+            min-width: 300px;
+        }
+
+        .overlay {
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.3);
+            display: none;
+            z-index: 90;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="illustration">
+            <div class="character">👨‍🏫📖✨</div>
+        </div>
+
+        <h1>時光圖書館的奇幻冒險</h1>
+        <p class="author-note">設計師：💎詞語故事及互動式自學網頁設計師</p>
+
+        <div id="detailPanel" class="detail-panel">
+            <div id="detailTitle" class="detail-title">詞語解釋</div>
+            <div id="detailContent"></div>
+        </div>
+
+        <div class="word-bank" id="wordBank">
+            <!-- 詞語會由 JS 生成 -->
+        </div>
+
+        <div class="story-content" id="storyContent">
+            週末的午後，我總愛窩在爺爺那間充滿書香氣息的書房裡。這間書房對我而言，就像一個巨大的寶庫，裡面<span class="blank" data-answer="儲藏"></span>了無數奇妙的歷史記憶。我坐在窗邊，靜靜地開始我的午後<span class="blank" data-answer="閱讀"></span>時光。
+            <br><br>
+            當陽光透過紗窗，灑下<span class="blank" data-answer="輕盈"></span>的金粉時，整間屋子顯得格外<span class="blank" data-answer="寂靜"></span>。我翻開一本厚厚的古文物圖鑑，視線被一幀精美的照片吸引——那是著名的<span class="blank" data-answer="龍冠鳳紋玉飾"></span>。照片中的貓頭鷹靜靜佇立，頭上那條蜷曲的小龍，<span class="blank" data-answer="彷彿"></span>正對著我訴說三千多年前的故事。古代工匠透過細膩的刀法，<span class="blank" data-answer="賦予"></span>了冰冷玉石溫潤的生命力，讓即使是在現代社會中長大的我，也覺得這件器物異常<span class="blank" data-answer="熟悉"></span>，好像曾在夢中見過。
+            <br><br>
+            我看著電腦<span class="blank" data-answer="螢幕"></span>，查詢著關於商朝的歷史，那些原本生硬的年代文字，在精美玉器的襯托下，逐漸<span class="blank" data-answer="激發"></span>了我的好奇心。我的腦海中開始<span class="blank" data-answer="湧現"></span>出許多古人的生活場景。
+            <br><br>
+            完全<span class="blank" data-answer="沉浸"></span>在那個充滿青銅器與神祕紋飾的世界裡。雖然書本中介紹的某些習俗看起來<span class="blank" data-answer="稀奇古怪"></span>，但那正體現了人類文明的豐富多樣。這時，我家那隻像<span class="blank" data-answer="寵物"></span>般乖巧的小貓跳到了桌上，輕輕蹭了蹭我的手，這才把我從遙遠的商朝拉回到溫馨的現實中。
+        </div>
+
+        <div class="controls">
+            <button onclick="checkAnswers()">完成核對答案</button>
+            <button onclick="resetGame()" style="background:#95a5a6; margin-left:10px;">重新開始</button>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="feedback-modal" id="feedbackModal">
+        <h2 id="feedbackTitle">結果</h2>
+        <p id="feedbackText"></p>
+        <button onclick="closeModal()">繼續修改</button>
+    </div>
+
+    <script>
+        const vocabulary = {
+            "輕盈": { def: "形容體態纖秀，動作輕快。或是指心情輕鬆愉快。", ex: "他隨著音樂輕盈的跳起舞，優雅的舞姿吸引眾人目光。" },
+            "沉浸": { def: "本指浸泡在水中。後比喻處在某種境界中。", ex: "上星期他榮獲科展特優的獎項，至今仍沉浸在喜悅中。" },
+            "稀奇古怪": { def: "少見而怪異。", ex: "這個節目介紹全球稀奇古怪的食物，讓人大開眼界。" },
+            "儲藏": { def: "收存、貯藏。", ex: "仙人掌耐旱，是因為它的氣孔少，儲藏的水分不易蒸發。" },
+            "寵物": { def: "因喜愛而於家中飼養的動物。", ex: "一般而言，公寓的空間狹小，所以不適合飼養寵物。" },
+            "寂靜": { def: "安靜無聲。", ex: "寂靜的夜裡，家人都安然入夢，感覺無比的恬然祥和。" },
+            "螢幕": { def: "電腦或電視的顯示部分。", ex: "長時間注視電子設備的螢幕，可能會導致眼睛疲勞。" },
+            "彷彿": { def: "似乎、好像。", ex: "天上的白雲到處跑，彷彿在和風兒玩捉迷藏。" },
+            "熟悉": { def: "知道得很詳細。", ex: "里長對社區環境很熟悉，有問題請教他準沒錯。" },
+            "賦予": { def: "給與、賦與能力或生命。", ex: "在插畫家的巧手繪製下，賦予了書中角色生命力。" },
+            "龍冠鳳紋玉飾": { def: "商朝晚期玉器，刻有龍與貓頭鷹（鳳/鴞）的造型。", ex: "這件玉飾雕工細緻，是古代藝術的精華。" },
+            "閱讀": { def: "閱覽誦讀，吸收知識。", ex: "爸爸每天早晨都會閱讀書報，了解時事。" },
+            "激發": { def: "刺激使引發反應。", ex: "適度的壓力往往可以鞭策自己，激發潛能。" },
+            "湧現": { def: "如泉水般大量出現。", ex: "眼前這片美景，讓他靈感湧現，創作出動人的詩篇。" }
+        };
+
+        let selectedWord = null;
+
+        function init() {
+            const wordBank = document.getElementById('wordBank');
+            const words = Object.keys(vocabulary);
+            const shuffled = words.sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach(word => {
+                const div = document.createElement('div');
+                div.className = 'word-item';
+                div.innerText = word;
+                div.onclick = () => selectWord(word, div);
+                wordBank.appendChild(div);
+            });
+
+            const blanks = document.querySelectorAll('.blank');
+            blanks.forEach(blank => {
+                blank.onclick = () => fillBlank(blank);
+            });
+        }
+
+        function selectWord(word, element) {
+            document.querySelectorAll('.word-item').forEach(el => el.classList.remove('selected'));
+            const panel = document.getElementById('detailPanel');
+            const content = document.getElementById('detailContent');
+            const title = document.getElementById('detailTitle');
+            
+            panel.style.display = 'block';
+            title.innerText = `【${word}】`;
+            content.innerHTML = `<strong>解釋：</strong>${vocabulary[word].def}<br><strong>例句：</strong>${vocabulary[word].ex}`;
+
+            selectedWord = word;
+            element.classList.add('selected');
+        }
+
+        function fillBlank(blank) {
+            // 重置樣式
+            blank.classList.remove('correct', 'wrong');
+            
+            if (!selectedWord) {
+                if (blank.innerText) {
+                    const currentWord = blank.innerText;
+                    selectWord(currentWord, findWordItem(currentWord));
+                }
+                return;
+            }
+
+            if (blank.innerText) {
+                const oldWord = blank.innerText;
+                const oldItem = findWordItem(oldWord);
+                if (oldItem) oldItem.classList.remove('used');
+            }
+
+            blank.innerText = selectedWord;
+            
+            const selectedItem = document.querySelector('.word-item.selected');
+            if (selectedItem) selectedItem.classList.add('used');
+
+            selectedWord = null;
+            document.querySelectorAll('.word-item').forEach(el => el.classList.remove('selected'));
+        }
+
+        function findWordItem(word) {
+            return Array.from(document.querySelectorAll('.word-item')).find(el => el.innerText === word);
+        }
+
+        function checkAnswers() {
+            const blanks = document.querySelectorAll('.blank');
+            let correctCount = 0;
+
+            blanks.forEach(blank => {
+                const answer = blank.getAttribute('data-answer');
+                const userVal = blank.innerText;
+
+                // 清除之前的狀態
+                blank.classList.remove('correct', 'wrong');
+
+                if (userVal === answer) {
+                    blank.classList.add('correct');
+                    correctCount++;
+                } else if (userVal) {
+                    blank.classList.add('wrong');
+                }
+            });
+
+            const modal = document.getElementById('feedbackModal');
+            const overlay = document.getElementById('overlay');
+            const title = document.getElementById('feedbackTitle');
+            const text = document.getElementById('feedbackText');
+
+            modal.style.display = 'block';
+            overlay.style.display = 'block';
+
+            if (correctCount === blanks.length) {
+                title.innerText = "🎉 完美達成！";
+                text.innerText = "太厲害了，所有詞語都回到了正確的位置！";
+            } else {
+                title.innerText = "繼續努力！";
+                text.innerText = `你答對了 ${correctCount} 個詞語。出現「紅色刪除線」的部分代表填錯了，點擊空格即可重新修改。`;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('feedbackModal').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        function resetGame() {
+            location.reload();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
